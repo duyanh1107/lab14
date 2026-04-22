@@ -1,0 +1,63 @@
+{
+  "metadata": {
+    "version": "Agent_V2_Optimized",
+    "total": 50,
+    "timestamp": "2026-04-22 11:01:55",
+    "runtime_seconds": 0.108
+  },
+  "metrics": {
+    "avg_score": 4.561,
+    "pass_rate": 1.0,
+    "hit_rate": 1.0,
+    "mrr": 1.0,
+    "faithfulness": 0.96,
+    "relevancy": 0.971,
+    "agreement_rate": 1.0,
+    "avg_latency_seconds": 0.0213,
+    "p95_latency_seconds": 0.0244,
+    "total_cost_usd": 0.000561,
+    "avg_cost_usd": 1.121e-05,
+    "total_tokens": 1332
+  },
+  "regression": {
+    "baseline": {
+      "metadata": {
+        "version": "Agent_V1_Base",
+        "total": 50,
+        "timestamp": "2026-04-22 11:01:55",
+        "runtime_seconds": 0.127
+      },
+      "metrics": {
+        "avg_score": 4.561,
+        "pass_rate": 1.0,
+        "hit_rate": 1.0,
+        "mrr": 1.0,
+        "faithfulness": 0.96,
+        "relevancy": 0.971,
+        "agreement_rate": 1.0,
+        "avg_latency_seconds": 0.0251,
+        "p95_latency_seconds": 0.0289,
+        "total_cost_usd": 0.000561,
+        "avg_cost_usd": 1.121e-05,
+        "total_tokens": 1332
+      }
+    },
+    "gate": {
+      "decision": "release",
+      "deltas": {
+        "avg_score": 0.0,
+        "hit_rate": 0.0,
+        "mrr": 0.0,
+        "cost": 0.0,
+        "latency": -0.0038
+      },
+      "thresholds": {
+        "avg_score_min": 3.0,
+        "hit_rate_min": 0.85,
+        "agreement_rate_min": 0.75,
+        "max_score_drop": 0.1,
+        "p95_latency_max_seconds": 2.0
+      }
+    }
+  }
+}

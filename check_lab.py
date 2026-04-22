@@ -1,63 +1,71 @@
 import json
 import os
 
-def validate_lab():
-    print("🔍 Đang kiểm tra định dạng bài nộp...")
+
+def validate_lab() -> bool:
+    print("Checking submission format...")
 
     required_files = [
         "reports/summary.json",
         "reports/benchmark_results.json",
-        "analysis/failure_analysis.md"
+        "analysis/failure_analysis.md",
     ]
 
-    # 1. Kiểm tra sự tồn tại của tất cả file
     missing = []
-    for f in required_files:
-        if os.path.exists(f):
-            print(f"✅ Tìm thấy: {f}")
+    for file_path in required_files:
+        if os.path.exists(file_path):
+            print(f"[OK] Found: {file_path}")
         else:
-            print(f"❌ Thiếu file: {f}")
-            missing.append(f)
+            print(f"[MISSING] {file_path}")
+            missing.append(file_path)
 
     if missing:
-        print(f"\n❌ Thiếu {len(missing)} file. Hãy bổ sung trước khi nộp bài.")
-        return
+        print(f"\nSubmission is missing {len(missing)} required file(s).")
+        return False
 
-    # 2. Kiểm tra nội dung summary.json
     try:
         with open("reports/summary.json", "r", encoding="utf-8") as f:
             data = json.load(f)
-    except json.JSONDecodeError as e:
-        print(f"❌ File reports/summary.json không phải JSON hợp lệ: {e}")
-        return
+    except json.JSONDecodeError as exc:
+        print(f"[ERROR] reports/summary.json is not valid JSON: {exc}")
+        return False
 
     if "metrics" not in data or "metadata" not in data:
-        print("❌ File summary.json thiếu trường 'metrics' hoặc 'metadata'.")
-        return
+        print("[ERROR] summary.json must contain 'metrics' and 'metadata'.")
+        return False
 
     metrics = data["metrics"]
 
-    print(f"\n--- Thống kê nhanh ---")
-    print(f"Tổng số cases: {data['metadata'].get('total', 'N/A')}")
-    print(f"Điểm trung bình: {metrics.get('avg_score', 0):.2f}")
+    print("\n--- Quick Stats ---")
+    print(f"Total cases: {data['metadata'].get('total', 'N/A')}")
+    print(f"Average score: {metrics.get('avg_score', 0):.2f}")
 
-    # EXPERT CHECKS
-    has_retrieval = "hit_rate" in metrics
-    if has_retrieval:
-        print(f"✅ Đã tìm thấy Retrieval Metrics (Hit Rate: {metrics['hit_rate']*100:.1f}%)")
+    if "hit_rate" in metrics:
+        print(f"[OK] Retrieval metrics found. Hit Rate: {metrics['hit_rate'] * 100:.1f}%")
     else:
-        print(f"⚠️ CẢNH BÁO: Thiếu Retrieval Metrics (hit_rate).")
+        print("[WARN] Missing retrieval metric: hit_rate")
 
-    has_multi_judge = "agreement_rate" in metrics
-    if has_multi_judge:
-        print(f"✅ Đã tìm thấy Multi-Judge Metrics (Agreement Rate: {metrics['agreement_rate']*100:.1f}%)")
+    if "mrr" in metrics:
+        print(f"[OK] Retrieval metrics found. MRR: {metrics['mrr']:.3f}")
     else:
-        print(f"⚠️ CẢNH BÁO: Thiếu Multi-Judge Metrics (agreement_rate).")
+        print("[WARN] Missing retrieval metric: mrr")
+
+    if "agreement_rate" in metrics:
+        print(f"[OK] Multi-judge metric found. Agreement Rate: {metrics['agreement_rate'] * 100:.1f}%")
+    else:
+        print("[WARN] Missing multi-judge metric: agreement_rate")
 
     if data["metadata"].get("version"):
-        print(f"✅ Đã tìm thấy thông tin phiên bản Agent (Regression Mode)")
+        print("[OK] Agent version metadata found.")
 
-    print("\n🚀 Bài lab đã sẵn sàng để chấm điểm!")
+    if data.get("regression", {}).get("gate", {}).get("decision"):
+        print(f"[OK] Regression release gate: {data['regression']['gate']['decision']}")
+    else:
+        print("[WARN] Missing regression release gate decision.")
+
+    print("\nSubmission is ready for grading.")
+    return True
+
 
 if __name__ == "__main__":
     validate_lab()
